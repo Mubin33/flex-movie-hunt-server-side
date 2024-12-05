@@ -25,28 +25,63 @@ async function run() {
   try {
 
     const movieCollection = client.db("movieBD").collection("movies");
+    const favoriteMoviesCollection = client.db("movieBD").collection("favoriteMovies");
+
 
     app.get('/movies', async(req, res)=>{
         const cursor = movieCollection.find()
         const result = await cursor.toArray()
         res.send(result)
     })
-
     app.get('/movies/:id', async(req, res)=>{
       let id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await movieCollection.findOne(query);
       res.send(result);
     })
-  
-
-
     app.post('/movies', async (req, res)=>{
         let movie = req.body
         console.log(movie)
         let result = await movieCollection.insertOne(movie)
         res.send(result)
     })
+
+
+
+
+    app.post('/favorites', async (req, res) => {
+      const { email, movie } = req.body; // email এবং movie ডেটা ফ্রন্টএন্ড থেকে আসবে
+      try {
+        const existingFavorite = await favoriteMoviesCollection.findOne({ email, "movie._id": movie._id });
+        if (existingFavorite) {
+          return res.status(400).send({ message: 'Movie already in favorites' });
+        }
+        const result = await favoriteMoviesCollection.insertOne({ email, movie });
+        res.status(200).send({ message: 'Movie added to favorites', result });
+      } catch (error) {
+        res.status(500).send({ message: 'Error adding to favorites', error });
+      }
+    });
+    app.get('/favorites/:email', async (req, res) => {
+      const email = req.params.email;
+      try {
+        const favorites = await favoriteMoviesCollection.find({ email }).toArray();
+        res.status(200).send(favorites);
+      } catch (error) {
+        res.status(500).send({ message: 'Error fetching favorites', error });
+      }
+    });
+    app.delete('/favorites', async (req, res) => {
+      const { email, movieId } = req.body;
+      try {
+        const result = await favoriteMoviesCollection.deleteOne({ email, "movie._id": movieId });
+        res.status(200).send({ message: 'Movie removed from favorites', result });
+      } catch (error) {
+        res.status(500).send({ message: 'Error removing from favorites', error });
+      }
+    });
+        
+    
 
  
     await client.connect(); 
