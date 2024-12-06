@@ -29,7 +29,15 @@ async function run() {
 
 
     app.get('/movies', async(req, res)=>{
-        const cursor = movieCollection.find()
+      // eta search er jonno 
+      const {searchParams} = req.query
+      let option = {}
+      if(searchParams){
+        option = {title:{$regex:searchParams, $options:"i"}} //$options :"i" holo upperCase and lowerCase ke handle korar jonno
+      }
+      // uporer ekhane {item: searchParams} dirrect boshano jay, tobe eta shudu oi item gulokei search kore anbe jegulo shudu matro search er word er shathe mil khabe, 
+      // ar {item:{$regex:searchParams, $options:"i"}} evabe lekhle halka title mil holei search result hishabe diye dibe   
+      const cursor = movieCollection.find(option)
         const result = await cursor.toArray()
         res.send(result)
     })
