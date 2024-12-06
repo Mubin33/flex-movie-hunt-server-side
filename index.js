@@ -45,6 +45,13 @@ async function run() {
         let result = await movieCollection.insertOne(movie)
         res.send(result)
     })
+    app.delete('/movies/:id',async(req,res)=>{
+      let id = req.params.id
+      console.log('delete', id)
+      const query = {_id: new ObjectId(id)}
+      const result =await movieCollection.deleteOne(query)
+      res.send(result)
+    })
 
 
 
