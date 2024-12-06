@@ -45,6 +45,25 @@ async function run() {
         let result = await movieCollection.insertOne(movie)
         res.send(result)
     })
+    app.put('/movies/:id',async (req, res)=>{
+      let id = req.params.id
+      let movie = req.body
+      let filter = {_id: new ObjectId(id)}
+      const option = {upsert: true}
+      const updateMovie = {
+        $set: {
+          poster: movie.poster, 
+          title: movie.title, 
+          genres: movie.genres, 
+          duration: movie.duration, 
+          release: movie.release, 
+          rating: movie.rating, 
+          summary: movie.summary, 
+        },
+      };
+      const result = await movieCollection.updateOne(filter, updateMovie, option);
+      res.send(result);
+    })
     app.delete('/movies/:id',async(req,res)=>{
       let id = req.params.id
       console.log('delete', id)
